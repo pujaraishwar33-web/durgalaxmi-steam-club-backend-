@@ -7,15 +7,10 @@ from .views import (
     TestimonialViewSet,
 )
 
-
 router = DefaultRouter()
 
-router.register(
-    r"",
-    EventViewSet,
-    basename="event",
-)
-
+# Register fixed routes before the empty event prefix.
+# Otherwise /gallery/ and /testimonials/ can be captured as event IDs.
 router.register(
     r"gallery",
     EventGalleryViewSet,
@@ -28,10 +23,12 @@ router.register(
     basename="testimonial",
 )
 
+router.register(
+    r"",
+    EventViewSet,
+    basename="event",
+)
 
 urlpatterns = [
-    path(
-        "",
-        include(router.urls)
-    ),
+    path("", include(router.urls)),
 ]
