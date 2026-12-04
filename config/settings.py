@@ -69,9 +69,12 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
 
+    # Cloudinary-backed storage for uploaded media (not static files).
+    "cloudinary_storage",
+    "cloudinary",
+
     "rest_framework",
     "corsheaders",
-    "cloudinary",
 
     "gallery.apps.GalleryConfig",
     "events",
@@ -200,9 +203,10 @@ USE_TZ = True
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+# Keep static assets on WhiteNoise. Only user-uploaded media uses Cloudinary.
 STORAGES = {
     "default": {
-        "BACKEND": "django.core.files.storage.FileSystemStorage",
+        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
     },
     "staticfiles": {
         "BACKEND": (
