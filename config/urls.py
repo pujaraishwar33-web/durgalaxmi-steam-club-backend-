@@ -1,30 +1,33 @@
 from django.contrib import admin
-from django.urls import path, include
+from django.http import JsonResponse
+from django.urls import include, path
+from django.views.decorators.http import require_safe
+
+
+@require_safe
+def api_status(request):
+    """Return a lightweight status response for the API root and health path."""
+    return JsonResponse(
+        {
+            "status": "ok",
+            "service": "Durgalaxmi STEAM Club API",
+            "endpoints": {
+                "admin": "/admin/",
+                "events": "/api/events/",
+                "event_gallery": "/api/events/gallery/",
+                "testimonials": "/api/events/testimonials/",
+                "gallery": "/api/gallery/gallery/",
+                "contact": "/api/contact/",
+            },
+        }
+    )
 
 
 urlpatterns = [
-
-    # Django Admin
-    path(
-        "admin/",
-        admin.site.urls
-    ),
-
-    # Gallery API
-    path(
-        "api/gallery/",
-        include("gallery.urls")
-    ),
-
-    # Contact API
-    path(
-        "api/contact/",
-        include("contact.urls")
-    ),
-
-    # Events API
-    path(
-        "api/events/",
-        include("events.urls")
-    ),
+    path("", api_status, name="api-root"),
+    path("health/", api_status, name="health-check"),
+    path("admin/", admin.site.urls),
+    path("api/gallery/", include("gallery.urls")),
+    path("api/contact/", include("contact.urls")),
+    path("api/events/", include("events.urls")),
 ]
