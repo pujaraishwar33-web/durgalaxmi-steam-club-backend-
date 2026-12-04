@@ -1,5 +1,6 @@
 from django.db import models
 from django.utils import timezone
+from cloudinary_storage.storage import VideoMediaCloudinaryStorage
 
 
 class Event(models.Model):
@@ -61,6 +62,7 @@ class Event(models.Model):
     )
 
     video = models.FileField(
+        storage=VideoMediaCloudinaryStorage(),
         upload_to="events/videos/",
         blank=True,
         null=True,
