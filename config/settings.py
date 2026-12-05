@@ -69,7 +69,6 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
 
-    # Cloudinary-backed storage for uploaded media (not static files).
     "cloudinary_storage",
     "cloudinary",
 
@@ -81,6 +80,7 @@ INSTALLED_APPS = [
     "contact",
     "team.apps.TeamConfig",
     "news.apps.NewsConfig",
+    "sitecontent.apps.SiteContentConfig",
 ]
 
 
@@ -205,7 +205,6 @@ USE_TZ = True
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-# Keep static assets on WhiteNoise. Only user-uploaded media uses Cloudinary.
 STORAGES = {
     "default": {
         "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
