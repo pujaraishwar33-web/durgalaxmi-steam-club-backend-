@@ -1,5 +1,6 @@
 from django.utils import timezone
-from rest_framework import filters, generics, parsers, status, viewsets
+from rest_framework import filters, parsers, viewsets
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
@@ -39,7 +40,9 @@ class AdminTokenObtainPairSerializer(TokenObtainPairSerializer):
         data = super().validate(attrs)
         if not self.user.is_staff:
             from rest_framework.exceptions import AuthenticationFailed
-            raise AuthenticationFailed("This account is not authorized for administration.")
+            raise AuthenticationFailed(
+                "This account is not authorized for administration."
+            )
         data["user"] = {
             "id": self.user.pk,
             "username": self.user.get_username(),
@@ -118,7 +121,7 @@ class AdminDashboardView(APIView):
         })
 
 
-class AdminPagination:
+class AdminPagination(PageNumberPagination):
     page_size = 25
     page_size_query_param = "page_size"
     max_page_size = 100
