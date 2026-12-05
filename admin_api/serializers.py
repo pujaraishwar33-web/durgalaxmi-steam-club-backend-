@@ -1,3 +1,4 @@
+from django.utils.text import slugify
 from rest_framework import serializers
 
 from contact.models import Contact
@@ -31,6 +32,19 @@ class AdminEventSerializer(serializers.ModelSerializer):
     class Meta:
         model = Event
         fields = "__all__"
+
+    def create(self, validated_data):
+        # Events do not generate their slug in the model's save() method.
+        # Generate a unique slug here so the React form can leave it blank.
+        if not validated_data.get("slug"):
+            base_slug = slugify(validated_data.get("title", "")) or "event"
+            candidate = base_slug
+            suffix = 2
+            while Event.objects.filter(slug=candidate).exists():
+                candidate = f"{base_slug}-{suffix}"
+                suffix += 1
+            validated_data["slug"] = candidate
+        return super().create(validated_data)
 
 
 class AdminEventGallerySerializer(serializers.ModelSerializer):
