@@ -168,4 +168,11 @@ class AdminContactSerializer(serializers.ModelSerializer):
     class Meta:
         model = Contact
         fields = "__all__"
-        read_only_fields = "__all__"
+        read_only_fields = (
+            "id",
+            "name",
+            "email",
+            "subject",
+            "message",
+            "created_at",
+        )
