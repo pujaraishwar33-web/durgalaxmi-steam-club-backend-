@@ -2,6 +2,7 @@ from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from admin_api.permissions import IsAdminOrReadOnly
 from .models import Event, EventGallery, Testimonial
 from .serializers import (
     EventSerializer,
@@ -12,64 +13,43 @@ from .serializers import (
 
 class EventViewSet(viewsets.ModelViewSet):
     serializer_class = EventSerializer
+    permission_classes = (IsAdminOrReadOnly,)
 
     def get_queryset(self):
-        queryset = (
-            Event.objects
-            .filter(active=True)
-            .prefetch_related(
-                "gallery",
-                "testimonials",
-            )
-        )
+        queryset = Event.objects.all()
 
-        category = self.request.query_params.get(
-            "category"
-        )
+        # Public visitors continue to see active events only.
+        # Staff administrators can also inspect inactive records.
+        if not (
+            self.request.user.is_authenticated
+            and self.request.user.is_staff
+        ):
+            queryset = queryset.filter(active=True)
 
-        featured = self.request.query_params.get(
-            "featured"
-        )
+        queryset = queryset.prefetch_related("gallery", "testimonials")
 
-        upcoming = self.request.query_params.get(
-            "upcoming"
-        )
-
-        past = self.request.query_params.get(
-            "past"
-        )
+        category = self.request.query_params.get("category")
+        featured = self.request.query_params.get("featured")
+        upcoming = self.request.query_params.get("upcoming")
+        past = self.request.query_params.get("past")
 
         if category and category != "All":
-            queryset = queryset.filter(
-                category__iexact=category
-            )
+            queryset = queryset.filter(category__iexact=category)
 
         if featured == "true":
-            queryset = queryset.filter(
-                featured=True
-            )
+            queryset = queryset.filter(featured=True)
 
         if upcoming == "true":
             from django.utils import timezone
-
-            queryset = queryset.filter(
-                event_date__gte=timezone.now()
-            )
+            queryset = queryset.filter(event_date__gte=timezone.now())
 
         if past == "true":
             from django.utils import timezone
-
-            queryset = queryset.filter(
-                event_date__lt=timezone.now()
-            )
+            queryset = queryset.filter(event_date__lt=timezone.now())
 
         return queryset
 
-    @action(
-        detail=False,
-        methods=["get"],
-        url_path="featured",
-    )
+    @action(detail=False, methods=["get"], url_path="featured")
     def featured(self, request):
         event = (
             self.get_queryset()
@@ -80,108 +60,67 @@ class EventViewSet(viewsets.ModelViewSet):
 
         if not event:
             return Response(
-                {
-                    "detail": "No featured event found."
-                },
+                {"detail": "No featured event found."},
                 status=status.HTTP_404_NOT_FOUND,
             )
 
-        serializer = self.get_serializer(event)
+        return Response(self.get_serializer(event).data)
 
-        return Response(serializer.data)
-
-    @action(
-        detail=False,
-        methods=["get"],
-        url_path="upcoming",
-    )
+    @action(detail=False, methods=["get"], url_path="upcoming")
     def upcoming(self, request):
         from django.utils import timezone
 
         events = (
             self.get_queryset()
-            .filter(
-                event_date__gte=timezone.now()
-            )
+            .filter(event_date__gte=timezone.now())
             .order_by("event_date")
         )
+        return Response(self.get_serializer(events, many=True).data)
 
-        serializer = self.get_serializer(
-            events,
-            many=True,
-        )
-
-        return Response(serializer.data)
-
-    @action(
-        detail=False,
-        methods=["get"],
-        url_path="past",
-    )
+    @action(detail=False, methods=["get"], url_path="past")
     def past(self, request):
         from django.utils import timezone
 
         events = (
             self.get_queryset()
-            .filter(
-                event_date__lt=timezone.now()
-            )
+            .filter(event_date__lt=timezone.now())
             .order_by("-event_date")
         )
-
-        serializer = self.get_serializer(
-            events,
-            many=True,
-        )
-
-        return Response(serializer.data)
+        return Response(self.get_serializer(events, many=True).data)
 
 
-class EventGalleryViewSet(
-    viewsets.ModelViewSet
-):
+class EventGalleryViewSet(viewsets.ModelViewSet):
     queryset = EventGallery.objects.all()
     serializer_class = EventGallerySerializer
+    permission_classes = (IsAdminOrReadOnly,)
 
     def get_queryset(self):
-        queryset = (
-            EventGallery.objects
-            .select_related("event")
-            .all()
-        )
-
-        event_id = self.request.query_params.get(
-            "event"
-        )
+        queryset = EventGallery.objects.select_related("event").all()
+        event_id = self.request.query_params.get("event")
 
         if event_id:
-            queryset = queryset.filter(
-                event_id=event_id
-            )
+            queryset = queryset.filter(event_id=event_id)
 
         return queryset
 
 
-class TestimonialViewSet(
-    viewsets.ModelViewSet
-):
+class TestimonialViewSet(viewsets.ModelViewSet):
     queryset = Testimonial.objects.all()
     serializer_class = TestimonialSerializer
+    permission_classes = (IsAdminOrReadOnly,)
 
     def get_queryset(self):
-        queryset = (
-            Testimonial.objects
-            .select_related("event")
-            .filter(active=True)
-        )
+        queryset = Testimonial.objects.select_related("event").all()
 
-        event_id = self.request.query_params.get(
-            "event"
-        )
+        # Keep inactive testimonials private from public visitors.
+        if not (
+            self.request.user.is_authenticated
+            and self.request.user.is_staff
+        ):
+            queryset = queryset.filter(active=True)
 
+        event_id = self.request.query_params.get("event")
         if event_id:
-            queryset = queryset.filter(
-                event_id=event_id
-            )
+            queryset = queryset.filter(event_id=event_id)
 
         return queryset
