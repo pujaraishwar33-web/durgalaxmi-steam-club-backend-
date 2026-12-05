@@ -13,6 +13,7 @@ def api_status(request):
             "service": "Durgalaxmi STEAM Club API",
             "endpoints": {
                 "admin": "/admin/",
+                "admin_api": "/api/admin/",
                 "events": "/api/events/",
                 "event_gallery": "/api/events/gallery/",
                 "testimonials": "/api/events/testimonials/",
@@ -31,6 +32,10 @@ urlpatterns = [
     path("", api_status, name="api-root"),
     path("health/", api_status, name="health-check"),
     path("admin/", admin.site.urls),
+
+    # New staff-only management API; existing public API paths remain unchanged.
+    path("api/admin/", include("admin_api.urls")),
+
     path("api/gallery/", include("gallery.urls")),
     path("api/contact/", include("contact.urls")),
     path("api/events/", include("events.urls")),
