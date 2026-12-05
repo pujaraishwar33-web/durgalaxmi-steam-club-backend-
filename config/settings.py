@@ -79,6 +79,8 @@ INSTALLED_APPS = [
     "gallery.apps.GalleryConfig",
     "events",
     "contact",
+    "team.apps.TeamConfig",
+    "news.apps.NewsConfig",
 ]
 
 

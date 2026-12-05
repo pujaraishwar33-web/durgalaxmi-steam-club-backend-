@@ -16,6 +16,8 @@ def api_status(request):
                 "events": "/api/events/",
                 "event_gallery": "/api/events/gallery/",
                 "testimonials": "/api/events/testimonials/",
+                "team": "/api/team/members/",
+                "news": "/api/news/articles/",
                 "gallery": "/api/gallery/gallery/",
                 "contact": "/api/contact/",
             },
@@ -30,4 +32,6 @@ urlpatterns = [
     path("api/gallery/", include("gallery.urls")),
     path("api/contact/", include("contact.urls")),
     path("api/events/", include("events.urls")),
+    path("api/team/", include("team.urls")),
+    path("api/news/", include("news.urls")),
 ]
