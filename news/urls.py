@@ -1,0 +1,8 @@
+from rest_framework.routers import DefaultRouter
+
+from .views import NewsArticleViewSet
+
+router = DefaultRouter()
+router.register("articles", NewsArticleViewSet, basename="news-article")
+
+urlpatterns = router.urls
